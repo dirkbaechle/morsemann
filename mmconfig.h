@@ -12,6 +12,8 @@ struct MMConfig
 
     /** Geschwindigkeit in Buchstaben pro Minute (bpm) */
     int speed;
+    /** Standard zur Angabe der Geschwindigkeit (0 = PARIS BPM, 1 = REAL MarksPM, 2 = CODEX BPM) */
+    int speedMode;
     /** Pausenfaktor */
     int farnsworthFactor;
     /** Gesamtzahl der zu gebenden Buchstaben */

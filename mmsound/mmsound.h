@@ -19,7 +19,10 @@ extern void mmslCloseSoundSystem();
 extern bool mmslSoundSystemAvailable(int system);
 
 extern void mmslSetBpm(unsigned int bpm);
+extern void mmslUpdateDotLengthForBpm(double unitsPerCharacter);
 extern unsigned int mmslGetBpm();
+extern void mmslSetSpeedMode(unsigned int speedMode);
+extern unsigned int mmslGetSpeedMode();
 extern void mmslSetDelayFactor(unsigned int factor);
 extern unsigned int mmslGetDelayFactor();
 extern void mmslSetSmoothening(unsigned int smoothen);

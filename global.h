@@ -41,6 +41,10 @@
 #define MM_WM_FILE 1
 #define MM_WM_PARIS 2
 
+#define MM_SM_PARIS 0
+#define MM_SM_REAL 1
+#define MM_SM_CODEX 2
+
 #define MM_UTF8_CHAR 0
 #define MM_UTF8_INVALID_STARTBYTE 1
 #define MM_UTF8_INVALID_CONTBYTE 2

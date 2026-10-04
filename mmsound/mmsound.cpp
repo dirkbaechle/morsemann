@@ -26,6 +26,8 @@ using std::map;
 
 /** Geschwindigkeit in Buchstaben pro Minute (bpm) */
 static unsigned int mmslBpm = 60;
+/** Geschwindigkeitsstandard (0 = PARIS BPM, 1 = REAL MarksPM, 2 = CODEX BPM) */
+static unsigned int mmslSpeedMode = 0;
 /** Länge eines Punktes in Millisekunden */
 static unsigned int mmslDotLength = 100;
 /** Pausenfaktor */
@@ -883,13 +885,38 @@ void mmslPlayErrorTone()
 
 void mmslSetBpm(unsigned int bpm)
 {
-  mmslDotLength = (int) (6000/bpm);
   mmslBpm = bpm;
 }
 
 unsigned int mmslGetBpm()
 {
   return mmslBpm;
+}
+
+void mmslSetSpeedMode(unsigned int speedMode)
+{
+  mmslSpeedMode = speedMode;
+}
+
+unsigned int mmslGetSpeedMode()
+{
+  return mmslSpeedMode;
+}
+
+void mmslUpdateDotLengthForBpm(double unitsPerCharacter)
+{
+  switch (mmslSpeedMode)
+  {
+    case MM_SM_REAL:
+      mmslDotLength = (int) 60000.0 / (mmslBpm * unitsPerCharacter);
+      break;
+    case MM_SM_CODEX:
+      mmslDotLength = (int) (5000/mmslBpm);
+      break;
+    default:
+      mmslDotLength = (int) (6000/mmslBpm);
+      break;
+  }
 }
 
 void mmslSetDelayFactor(unsigned int factor)

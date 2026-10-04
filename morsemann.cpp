@@ -173,7 +173,9 @@ void byeMessage(void)
   else
     mmslSetFrequency(fixedMorseFrequency);
   mmslSetDelayFactor(1);
+  mmslSetSpeedMode(MM_SM_PARIS);
   mmslSetBpm(140);
+  mmslUpdateDotLengthForBpm(10.0);
   mmslPrepareSoundStream();
   writeString("73 ");
   mmslMorseWord("73");
@@ -931,6 +933,11 @@ void updateInfos(WINDOW *infowin)
 int handleKeyPress(int b, WINDOW *infowin)
 {
   int error = MM_CONTINUE;
+  unsigned long int textWords = 0;
+  unsigned long int textElements = 0;
+  unsigned long textChars = 0;
+  double unitsPerCharacter = 0.0;
+
   switch (b)
   {
     case KEY_BACKSPACE:
@@ -947,10 +954,16 @@ int handleKeyPress(int b, WINDOW *infowin)
                     break;
     case KEY_LEFT: // Slower
                     bpmDown();
+                    textChars = morseTextLength(textWords, textElements);
+                    unitsPerCharacter = ((double) textElements) / ((double) textChars);
+                    mmslUpdateDotLengthForBpm(unitsPerCharacter);
                     updateInfos(infowin);
                     break;
     case KEY_RIGHT: // Faster
                     bpmUp();
+                    textChars = morseTextLength(textWords, textElements);
+                    unitsPerCharacter = ((double) textElements) / ((double) textChars);
+                    mmslUpdateDotLengthForBpm(unitsPerCharacter);
                     updateInfos(infowin);
                     break;
   }
@@ -1048,8 +1061,15 @@ void outputMorseCode(void)
   wrefresh(mainwin);
   updateInfos(infowin);
 
-  prepareWordFile();
   errorCount = 0;
+
+  pregenerateMorseText(totalLength, countCharsInFileMode);
+
+  unsigned long int textWords = 0;
+  unsigned long int textElements = 0;
+  unsigned long textChars = morseTextLength(textWords, textElements);
+  double unitsPerCharacter = (double) textElements / (double) textChars;
+  mmslUpdateDotLengthForBpm(unitsPerCharacter);
 
   lastWord = getNextWord(wordError);
   currentLength += lastWord.size();
@@ -1153,10 +1173,7 @@ void outputMorseCode(void)
       }
     }
 
-  } while (((currentLength <= totalLength) ||
-            ((MM_WM_FILE == wordMode) &&
-             (MM_FALSE == countCharsInFileMode))) && 
-           (intent == MM_CONTINUE) && 
+  } while ((intent == MM_CONTINUE) && 
            (wordError != MM_UTF8_EOF));
 
   if ((currentLength > totalLength) &&
@@ -1174,7 +1191,6 @@ void outputMorseCode(void)
   writeStringW(mainwin, "\n\r+");
   mmslEnforcePlayStateForStream();
   mmslMorseWord("+");
-  releaseWordFile();
   if (confirmWords == MM_TRUE)
   {
     writeStringW(mainwin, "   (");
@@ -1282,6 +1298,7 @@ void mainSelection(void)
 void setConfigValuesToSystem(const MMConfig &config)
 {
   mmslSetBpm(config.speed);
+  mmslSetSpeedMode(config.speedMode);
   mmslSetDelayFactor(config.farnsworthFactor);
   totalLength = config.totalLength;
   confirmWords = config.confirmWords;
@@ -1315,6 +1332,7 @@ void setConfigValuesFromSystem(MMConfig &config)
   // Morse
   //
   config.speed = mmslGetBpm();
+  config.speedMode = mmslGetSpeedMode();
   config.farnsworthFactor = mmslGetDelayFactor();
   config.totalLength = totalLength;
   config.confirmWords =  confirmWords;

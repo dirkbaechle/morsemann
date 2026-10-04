@@ -39,8 +39,13 @@ extern char signRandom(void);
 extern void mmwlSetCountErrorsPerWord(int countWords);
 extern int mmwlGetCountErrorsPerWord();
 extern int compareStrings(const std::string &userWord, const std::string &lastWord);
+extern std::string generateNextWord(int &error);
 extern std::string getNextWord(int &error);
 extern void prepareWordFile();
 extern void releaseWordFile();
+extern void pregenerateMorseText(unsigned long int chars,
+                                 int countCharsInFileMode);
+extern unsigned long int morseTextLength(unsigned long int &words,
+                                         unsigned long int &elements);
 
 #endif

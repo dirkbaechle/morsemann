@@ -25,6 +25,7 @@ int MMConfig::readFromFile(const string &filepath)
 
   // Accessing values 
   speed = reader.GetInteger("morse", "speed", 60);
+  speedMode = reader.GetInteger("morse", "speedMode", MM_SM_PARIS);
   farnsworthFactor = reader.GetInteger("morse", "farnsworthFactor", 1);
   totalLength = reader.GetUnsigned64("morse", "totalLength", 200);
   confirmWords = reader.GetInteger("morse", "confirmWords", MM_FALSE);
@@ -80,6 +81,7 @@ void MMConfig::setDefaultValues()
   //
 
   speed = 60;
+  speedMode = MM_SM_PARIS;
   farnsworthFactor = 1;
   totalLength = 200;
   confirmWords = MM_FALSE;
@@ -116,6 +118,7 @@ string MMConfig::toString()
   // morse
   iniFile << "[morse]\n";
   iniFile << "speed=" << speed << "\n";
+  iniFile << "speedMode=" << speedMode << "\n";
   iniFile << "farnsworthFactor=" << farnsworthFactor << "\n";
   iniFile << "totalLength=" << totalLength << "\n";
   iniFile << "confirmWords=" << confirmWords << "\n";
@@ -147,6 +150,8 @@ bool operator==(const MMConfig& lhs, const MMConfig& rhs)
   if (lhs.randomFrequency != rhs.randomFrequency)
     return false;
   if (lhs.speed != rhs.speed)
+    return false;
+  if (lhs.speedMode != rhs.speedMode)
     return false;
   if (lhs.farnsworthFactor != rhs.farnsworthFactor)
     return false;
