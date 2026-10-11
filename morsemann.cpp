@@ -1057,9 +1057,10 @@ void outputMorseCode(void)
   int errors = 0;
   keyChar b = '0';
   int wordError = MM_UTF8_WORD;
-  int lineStop = screenY - 2;
+  int CONFIRMATION_HEIGHT = 0;
   if (confirmWords == MM_TRUE)
-    lineStop = screenY - 5;
+    CONFIRMATION_HEIGHT = 3;
+  int lineStop = screenY - 2 - CONFIRMATION_HEIGHT;
 
   clrscr();
 
@@ -1090,9 +1091,9 @@ void outputMorseCode(void)
   WINDOW *confirmwin = nullptr;
   if (confirmWords == MM_TRUE)
   {
-    mainwin = newwin(screenY - 4, screenX, 0, 0);
-    infowin = newwin(1, screenX, screenY - 4, 0);
-    confirmwin = newwin(3, screenX, screenY - 3, 0);
+    mainwin = newwin(screenY - CONFIRMATION_HEIGHT - 1, screenX, 0, 0);
+    infowin = newwin(1, screenX, screenY - CONFIRMATION_HEIGHT - 1, 0);
+    confirmwin = newwin(CONFIRMATION_HEIGHT, screenX, screenY - CONFIRMATION_HEIGHT, 0);
     keypad(confirmwin, TRUE);  /* enable keyboard mapping */
     box(confirmwin, 0, 0);
     wrefresh(confirmwin);
@@ -1201,10 +1202,7 @@ void outputMorseCode(void)
     {
       lineCount = lastWord.size();
       ++lineNumber;
-      if (confirmWords == MM_TRUE)
-        lineStop = screenY - 5;
-      else
-        lineStop = screenY - 2;
+      lineStop = screenY - 2 - CONFIRMATION_HEIGHT;
       if (lineNumber >= lineStop)
       {
         // Text-Bildschirm löschen und neu anfangen
@@ -1260,16 +1258,15 @@ void outputMorseCode(void)
     info << "Time difference: " << diffTime << "s, accuracy error in percent: " << diffTime * 100.0 / expectedTime;
     info << ", effective BpM: " << effBpm;
     string infoText = info.str();
-    writeStringW(mainwin, "\n\r");
+    getyx(mainwin, posY, posX);
+    wmove(mainwin, ++posY, 0);
+    wrefresh(mainwin);
     writeStringW(mainwin, infoText);
   }
 
   if (lineNumber < (lineStop - 2))
   {
-    if (confirmWords == MM_TRUE) 
-      posY = screenY - 6;
-    else
-      posY = screenY - 4;
+    posY = screenY - 4 - CONFIRMATION_HEIGHT;
   }
   wmove(mainwin, posY, centerX - 15);
   wrefresh(mainwin);
