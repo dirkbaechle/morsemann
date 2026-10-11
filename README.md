@@ -90,8 +90,11 @@ beendet.
 Folgende Optionen sind verfügbar:
 
 - **Geschwindigkeit**: In einem eigenen Fenster kann man mit
-den Pfeil-Tasten die Geschwindigkeit im Bereich 10-250 BPM (Buchstaben
+den Pfeil-Tasten die Geschwindigkeit im Bereich 10-400 BPM (Buchstaben
 pro Minute) einstellen.
+Zusätzlich kann durch Betätigen der Links- und Rechts-Pfeil-Tasten
+(CursorLeft und CursorRight) der Geschwindigkeitsstandard zwischen
+PARIS, REAL und CODEX gewählt werden.
 - **Pausenfaktor**: Der Pausenfaktor verlängert die
 Abstände zwischen den einzelnen Morsezeichen und auch zwischen
 kompletten Wörtern. Ist er z.B. auf "2" gestellt, so sind
@@ -189,7 +192,7 @@ starten muss.
 In diesem Fall kann man diese Option auf "Nein" setzen. Der *Morsemann*
 wird dann bei der Ausgabe aus einer Datei die gesetzte Maximalanzahl
 von zu gebenden Buchstaben nicht beachten. Die Ausgabe kann dann
-nur noch durch Betätigen der `ESC`- oder `BACKSPACE`-Tasten gestoppt
+nur noch durch Betätigen der `ESC`- oder `BACKSPACE`-Taste gestoppt
 werden, oder stoppt automatisch wenn das Dateiende erreicht wird.
 - **Wortzähler**: Merkt sich die Anzahl der Worte, die bisher im
 Ausgabemodus "Text aus Datei" gegeben wurden. Dies ermöglicht es
@@ -197,12 +200,12 @@ einen längeren Text, z.B. ein EBook, zu hören.
 An einer beliebigen Stelle bricht man ab und beendet das Programm.
 Am nächsten Tag startet man den *Morsemann* wieder, geht auf "Start"
 und die Textausgabe wird automatisch weiter fortgesetzt.
-Durch Drücken der `RETURN`-Taste kann der Wortzähler manuell
+Durch Drücken der `RETURN`-Taste kann der Wortzähler manuell auf "0"
 zurückgesetzt werden. Außerdem wird er automatisch zurückgesetzt
 wenn man z.B. eine andere Textdatei auswählt.
 - **Optionen speichern**: Speichert alle gesetzten Optionen und
-Variablen in einer Textdatei (`~/.config/mmconfig.ini`), falls
-auf "Ja" gesetzt.
+Variablen beim Beenden des Programms in einer Textdatei
+(`~/.config/mmconfig.ini`), falls auf "Ja" gesetzt.
 
 ### Texteingaben
 
