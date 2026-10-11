@@ -160,7 +160,7 @@ die Wortlänge zufällig von 3 bis 8.
 Folgende Optionen sind verfügbar:
 
 - **Wahl der Tonhöhe**: Auf "zufällig" wird beim Start der
-Ausgabe eine Tonhöhe im Bereich 600-1100Hz gewählt. Steht
+Ausgabe eine Tonhöhe im Bereich 500-1000Hz gewählt. Steht
 die Option auf "fest", so wird die "feste Tonhöhe" benutzt
 (s. nächste Option).
 [Während der Ausgabe von Morsezeichen](#während-der-ausgabe)

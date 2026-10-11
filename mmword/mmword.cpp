@@ -229,7 +229,7 @@ string generateNextWord(int &error)
         (fixedWordLength == 5) &&
         (selectedCharGroup != CG_ENTERED_CHAR_SET))
     {
-      if ((charCount > 2) &&
+      if ((charCount > 1) &&
           (word[charCount - 1] == c) &&
           (word[charCount - 2] == c))
       {
@@ -478,6 +478,9 @@ unsigned long int morseTextLength(unsigned long int &words,
 
       elements += c_it->second;
     }
+    // Abstand zwischen den Buchstaben des Wortes
+    elements += (w.size() - 1) * 3;
+
     words += 1;
   }
 

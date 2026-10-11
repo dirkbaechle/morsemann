@@ -75,10 +75,10 @@ using std::endl;
 /*---------------------------------------------------- Const values */
 
 const int GROUP_WIDTH = 15;
-const int OPT_LEFT_WIDTH = 19;
-const int OPT_RIGHT_WIDTH = 8;
+const int OPT_LEFT_WIDTH = 17;
+const int OPT_RIGHT_WIDTH = 7;
 const int MENU_WIDTH = 6;
-const int INFO_WIDTH = 20;
+const int INFO_WIDTH = 24;
 
 const int MAX_FILENAME_LENGTH = 12;
 
@@ -169,7 +169,8 @@ void byeMessage(void)
   clrscr();
   gotoxy(centerX - 6, centerY);
   if (selectMorseFrequencyRandomly)
-    mmslSetFrequency((mmRandom(5) + 6) * 100);
+    mmslSetFrequency((mmRandom(MM_TONE_MAX/100 - MM_TONE_MIN/100 + 1) +
+                      MM_TONE_MIN/100) * 100);
   else
     mmslSetFrequency(fixedMorseFrequency);
   mmslSetDelayFactor(1);
@@ -282,11 +283,11 @@ void bpmUp(void)
 {
   unsigned int bpm = mmslGetBpm();
 
-  if (bpm == 250)
-    bpm = 10;
+  if (bpm == MM_BPM_MAX)
+    bpm = MM_BPM_MIN;
   else
   {
-    if (bpm >= 180)
+    if (bpm >= MM_BPM_TRANSITION)
       bpm += 10;
     else
       bpm += 5;
@@ -301,11 +302,11 @@ void bpmDown(void)
 {
   unsigned int bpm = mmslGetBpm();
 
-  if (bpm == 10)
-    bpm = 250;
+  if (bpm == MM_BPM_MIN)
+    bpm = MM_BPM_MAX;
   else
   {
-    if (bpm > 180)
+    if (bpm > MM_BPM_TRANSITION)
       bpm -= 10;
     else
       bpm -= 5;
@@ -320,7 +321,7 @@ void toneUp()
 {
   unsigned int tone = mmslGetFrequency();
 
-  if (tone < 1200)
+  if (tone < MM_TONE_MAX)
   {
     tone += 100;
 
@@ -334,7 +335,7 @@ void toneDown()
 {
   unsigned int tone = mmslGetFrequency();
 
-  if (tone > 600)
+  if (tone > MM_TONE_MIN)
   {
     tone -= 100;
 
@@ -438,7 +439,6 @@ void lengthSelection(void)
   } while (totalLength < 5);
 }
 
-
 /** Liest einen Dateinamen ein.
 */
 void fileNameSelection(void)
@@ -449,15 +449,40 @@ void fileNameSelection(void)
   fileName = readString(1, centerY+1, 75, fileName);
 }
 
+/** Liefert einen Info-String für die aktuell
+ * gewählte Zeichengeschwindigkeit zurück.
+ */
+string getSpeedInfoString()
+{
+  string speedInfo;
+  ostringstream info;
+  info << mmslGetBpm();
+  
+  switch (mmslGetSpeedMode())
+  {
+    case MM_SM_REAL:
+      info << "MpM (REAL)";
+      break;
+    case MM_SM_CODEX:
+      info << "BpM (CODEX)";
+      break;
+    default:
+      info << "BpM (PARIS)";
+      break;
+  }
+  speedInfo = info.str();
+  return speedInfo;
+}
+
 /** Zeigt die aktuell eingestellten Optionen für die Morsezeichen an.
 @param akt Aktuelle Auswahl
 */
 void morseOptionsMenu(int akt)
 {
   clrscr();
-  writeSelection("*** Morsezeichen ***", centerX-10, centerY-6, 1, 2);
+  writeSelection("*** Morsezeichen ***", centerX-9, centerY-6, 1, 2);
 
-  writeSelection("Geschwindigkeit (in BpM):", centerX-OPT_LEFT_WIDTH, centerY-4, 1, akt);
+  writeSelection("Geschwindigkeit:", centerX-OPT_LEFT_WIDTH, centerY-4, 1, akt);
   writeSelection("Pausenfaktor:", centerX-OPT_LEFT_WIDTH, centerY-3, 2, akt);
   writeSelection("Zeichenanzahl:", centerX-OPT_LEFT_WIDTH, centerY-2, 3, akt);
   writeSelection("Zeichen:", centerX-OPT_LEFT_WIDTH, centerY-1, 4, akt);
@@ -473,7 +498,7 @@ void morseOptionsMenu(int akt)
   }
 
   gotoxy(centerX+OPT_RIGHT_WIDTH, centerY-4);
-  writeNumber(mmslGetBpm());
+  writeString(getSpeedInfoString());
   gotoxy(centerX+OPT_RIGHT_WIDTH, centerY-3);
   writeNumber(mmslGetDelayFactor());
   gotoxy(centerX+OPT_RIGHT_WIDTH, centerY-2);
@@ -605,7 +630,16 @@ void morseOptionsSelection(void)
     /* Cursor rechts */
     if (b == KEY_RIGHT)
     {
-      if (wordMode == MM_WM_RANDOM) {
+      if (currentOption == 1) {
+        int sMode = mmslGetSpeedMode();
+        if (sMode < MM_SM_CODEX)
+          sMode += 1;
+        else
+          sMode = MM_SM_PARIS;
+        if (sMode == MM_SM_REAL)
+          mmslSetDelayFactor(1);
+        mmslSetSpeedMode(sMode);
+      } else if (wordMode == MM_WM_RANDOM) {
         if ((currentOption == 7) &&
             (variableWords == MM_FALSE))
         {
@@ -620,7 +654,16 @@ void morseOptionsSelection(void)
     /* Cursor links */
     if (b == KEY_LEFT)
     {
-      if (wordMode == MM_WM_RANDOM) {
+      if (currentOption == 1) {
+        int sMode = mmslGetSpeedMode();
+        if (sMode > MM_SM_PARIS)
+          sMode -= 1;
+        else
+          sMode = MM_SM_CODEX;
+        if (sMode == MM_SM_REAL)
+          mmslSetDelayFactor(1);
+        mmslSetSpeedMode(sMode);
+      } else if (wordMode == MM_WM_RANDOM) {
         if ((currentOption == 7) &&
             (variableWords == MM_FALSE))
         {
@@ -638,7 +681,8 @@ void morseOptionsSelection(void)
       {
         case 1: speedSelection();
           break;
-        case 2: delaySelection();
+        case 2: if (mmslGetSpeedMode() != MM_SM_REAL)
+                  delaySelection();
           break;
         case 3: lengthSelection();
           break;
@@ -684,7 +728,6 @@ void morseOptionsSelection(void)
                  rescanUtf8File();
           break;
       }
-
     }
   }
 }
@@ -716,19 +759,19 @@ void frequencySelection(void)
     /* Cursor hoch/rechts */
     if ((b == KEY_UP) || (b == KEY_RIGHT))
     {
-      if (fixedMorseFrequency < 1000)
+      if (fixedMorseFrequency < MM_TONE_MAX)
         fixedMorseFrequency += 100;
       else
-        fixedMorseFrequency = 600;
+        fixedMorseFrequency = MM_TONE_MIN;
     }
 
     /* Cursor runter/links */
     if ((b == KEY_DOWN) || (b == KEY_LEFT))
     {
-      if (fixedMorseFrequency > 600)
+      if (fixedMorseFrequency > MM_TONE_MIN)
         fixedMorseFrequency -= 100;
       else
-        fixedMorseFrequency = 1000;
+        fixedMorseFrequency = MM_TONE_MAX;
     }
   }
 
@@ -798,9 +841,9 @@ void soundShapingSelection(void)
 void commonOptionsMenu(int akt)
 {
   clrscr();
-  writeSelection("*** Einstellungen ***", centerX-8, centerY-5, 1, 2);
+  writeSelection("*** Einstellungen ***", centerX-9, centerY-5, 1, 2);
 
-  writeSelection("Wahl der Tonhöhe", centerX-OPT_LEFT_WIDTH, centerY-3, 1, akt);
+  writeSelection("Wahl der Tonhöhe:", centerX-OPT_LEFT_WIDTH, centerY-3, 1, akt);
   writeSelection("Feste Tonhöhe (in Hz):", centerX-OPT_LEFT_WIDTH, centerY-2, 2, akt);
   writeSelection("Zeichen-Shaping:", centerX-OPT_LEFT_WIDTH, centerY-1, 3, akt);
   writeSelection("Zähle Fehler pro:", centerX-OPT_LEFT_WIDTH, centerY, 4, akt);
@@ -918,7 +961,7 @@ void commonOptionsSelection(void)
 void updateInfos(WINDOW *infowin)
 {
   ostringstream info;
-  info << mmslGetBpm() << "bpm, " << mmslGetFrequency() << "Hz";
+  info << getSpeedInfoString() << ", " << mmslGetFrequency() << "Hz";
   string infoText = info.str();
   string fill(INFO_WIDTH - infoText.size(), ' ');
   
@@ -1005,7 +1048,6 @@ void outputMorseCode(void)
 {
   unsigned long int currentLength = 0;
   int lineCount = 0;
-  int lineStop = 0;
   int lineNumber = 0;
   int posX = 1;
   int posY = 1;
@@ -1015,6 +1057,9 @@ void outputMorseCode(void)
   int errors = 0;
   keyChar b = '0';
   int wordError = MM_UTF8_WORD;
+  int lineStop = screenY - 2;
+  if (confirmWords == MM_TRUE)
+    lineStop = screenY - 5;
 
   clrscr();
 
@@ -1162,6 +1207,7 @@ void outputMorseCode(void)
         lineStop = screenY - 2;
       if (lineNumber >= lineStop)
       {
+        // Text-Bildschirm löschen und neu anfangen
         wclear(mainwin);
         wmove(mainwin, 0, 0);
         wrefresh(mainwin);
@@ -1188,9 +1234,12 @@ void outputMorseCode(void)
   }
 
   time_t endTime = time(NULL);
-  writeStringW(mainwin, "\n\r+");
+  getyx(mainwin, posY, posX);
+  wmove(mainwin, ++posY, 0);
+  wrefresh(mainwin);
   mmslEnforcePlayStateForStream();
   mmslMorseWord("+");
+  writeStringW(mainwin, "+");
   if (confirmWords == MM_TRUE)
   {
     writeStringW(mainwin, "   (");
@@ -1215,10 +1264,14 @@ void outputMorseCode(void)
     writeStringW(mainwin, infoText);
   }
 
-  if (confirmWords == MM_TRUE) 
-    wmove(mainwin, screenY - 6, centerX - 15);
-  else
-    wmove(mainwin, screenY - 4, centerX - 15);
+  if (lineNumber < (lineStop - 2))
+  {
+    if (confirmWords == MM_TRUE) 
+      posY = screenY - 6;
+    else
+      posY = screenY - 4;
+  }
+  wmove(mainwin, posY, centerX - 15);
   wrefresh(mainwin);
   writeStringW(mainwin, "<< Bitte eine Taste drücken >>");
 
@@ -1280,7 +1333,8 @@ void mainSelection(void)
       switch (currentSelection)
       {
         case 1: if (selectMorseFrequencyRandomly == MM_TRUE)
-                  mmslSetFrequency((mmRandom(5) + 6) * 100);
+                  mmslSetFrequency((mmRandom(MM_TONE_MAX/100 - MM_TONE_MIN/100 + 1) +
+                                             MM_TONE_MIN/100) * 100);
                 else
                   mmslSetFrequency(fixedMorseFrequency);
                 outputMorseCode();

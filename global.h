@@ -61,6 +61,13 @@
 #define CG_DIGITS_AND_PUNCT 7
 #define CG_ENTERED_CHAR_SET 8
 
+#define MM_BPM_MIN 10
+#define MM_BPM_MAX 400
+#define MM_BPM_TRANSITION 180
+
+#define MM_TONE_MIN 500
+#define MM_TONE_MAX 1000
+
 #define MM_CONFIG_FOLDER "/.config/"
 #define MM_CONFIG_FILE "mmconfig.ini"
 #define MM_RESOURCES_FOLDER "/.config/morsemann/"

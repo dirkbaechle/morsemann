@@ -54,6 +54,12 @@ int MMConfig::readFromFile(const string &filepath)
   countCharsInFileMode = reader.GetInteger("common", "countCharsInFileMode", MM_TRUE);
   saveOptions = reader.GetInteger("common", "saveOptions", MM_TRUE);
 
+  //
+  // Consistency checks
+  //
+  if (speedMode == MM_SM_REAL)
+    farnsworthFactor = 1;
+
   return MM_TRUE;
 }
 
