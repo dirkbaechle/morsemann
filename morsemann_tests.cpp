@@ -42,6 +42,20 @@ void parseTestWordVerbatim(std::istringstream &input,
   }
 }                  
 
+TEST_CASE("counting extra and missing letters in a confirmed word")
+{
+    const int previous = mmwlGetCountErrorsPerWord();
+    mmwlSetCountErrorsPerWord(MM_FALSE);
+    CHECK(compareStrings("paris", "paris") == 0);
+    CHECK(compareStrings("pari", "paris") == 1);
+    CHECK(compareStrings("parisx", "paris") == 1);
+    CHECK(compareStrings("parixs", "paris") == 2);
+
+    mmwlSetCountErrorsPerWord(MM_TRUE);
+    CHECK(compareStrings("parixs", "paris") == 1);
+    mmwlSetCountErrorsPerWord(previous);
+}
+
 TEST_CASE("testing basic parsing of words")
 {
     resetUtf8Parser();

@@ -184,6 +184,10 @@ int compareStrings(const string &userWord, const string &lastWord)
     {
       errors += lastWord.size() - pos;
     }
+    else if (pos < userWord.size())
+    {
+      errors += userWord.size() - pos;
+    }
   }
   return errors;
 }
